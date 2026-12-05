@@ -1431,6 +1431,15 @@
    "qsosDATA": 19,
    "qsosPHONE": 0,
    "locationDesc": "MD-CL"
+  },
+  {
+   "activeCallsign": "SP9PND",
+   "qso_date": "20241005",
+   "totalQSOs": 25,
+   "qsosCW": 25,
+   "qsosDATA": 0,
+   "qsosPHONE": 0,
+   "locationDesc": "MD-CL"
   }
  ],
  "MD-0081": [
