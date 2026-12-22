@@ -119,7 +119,7 @@ Făcute mai devreme decât era planificat:
 
 ### 3. Erori temporare memorate pentru profilul Global
 
-- **Statut:** confirmată prin analiza codului; remediere neimplementată.
+- **Statut:** ✅ rezolvată (22.12.2026). Erorile temporare au buton „Încearcă din nou”, mesajul se traduce la afișare, clicurile rapide trimit o singură cerere, iar o cerere se oprește după 20 de secunde. „Indicativul nu există” (404) rămâne memorat până la reîncărcarea paginii. Descrierea de mai jos e cea inițială.
 - **Fișier și funcții:** `index.html` – `loadProfile()` (memoria `glData`), `glCard()`, `renderCall()`, `showCall()`, `detaliuActivator()`, `errText()`.
 - **Când apare și ce efect are (doar afișare, sesiunea curentă):**
   - la orice eroare, un obiect de eroare e memorat ca rezultat; repetarea căutării aceluiași indicativ nu mai trimite cerere până la reîncărcarea paginii;
@@ -216,12 +216,11 @@ Făcute mai devreme decât era planificat:
 ### Ordinea propusă și decizii încă necesare
 
 1. **Ordinea după impact:**
-   - date: 2 (ce a rămas) → 3 (sesiunea curentă, se rezolvă cu reîncărcare); 1 e rezolvată;
+   - date: 2 (ce a rămas); 1 și 3 sunt rezolvate;
    - interfață: 5 (plural) → 8 (tastatură) → 6 (numerele de loc) → 10A (detalii lungi pe telefon) → 7 (instrucțiunea mobilă) → 9 (culori) → 10B–E (densitate, etichete, skip link, noscript).
 2. **Decizii încă necesare:**
    - frecvența reconcilierii și câte parcuri pe zi, în limita de cereri;
    - ce se întâmplă cu istoricul parcurilor retrase din listă (păstrat, ascuns sau exclus din statistici);
-   - dacă un HTTP 404 la profil se memorează pe toată sesiunea;
    - semnificația numerelor de loc din clasament (recomandat: rang general, explicat);
    - indiciul de formă pentru markerele neactivate (de discutat cu Octavian).
 

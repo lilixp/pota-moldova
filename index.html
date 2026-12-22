@@ -509,7 +509,7 @@ footer .flinks a{color:var(--act);font-weight:700}
 const API = 'https://api.pota.app';    // doar pentru spoturi live și statistici pe indicativ
 const SPOT_REFRESH = 60;               // secunde între actualizări de spoturi
 const SPOT_VECHI = 5;                  // minute fără răspuns după care spoturile nu mai apar „în aer acum”
-const SPOT_ASTEPTARE = 20;             // secunde cât așteptăm răspunsul la spoturi
+const ASTEPTARE = 20;                  // secunde cât așteptăm un răspuns de la pota.app
 const TOP = 10;                        // câte rânduri în rezumatele de pe pagina Acum
 const QSO_MINIM = 10;                  // regula POTA: activare validă de la 10 QSO-uri
 
@@ -585,6 +585,7 @@ const T = {
     parksAll: n => `Toate cele ${n} ${de(n)}parcuri`, noParks: 'Niciun parc nu se potrivește căutării.',
     callTitle: 'Statisticile unui indicativ', callBtn: 'Arată',
     callNone: 'Indicativul nu există în POTA.',
+    glErr: 'Profilul de pe pota.app nu s-a putut încărca acum.', retry: 'Încearcă din nou',
     baseNote: (c, b) => `${c} → afișăm datele pentru indicativul de bază ${b} (pota.app adună acolo /P, /QRP și prefixele).`,
     otherCalls: 'Indicative folosite',
     // Cartonașele Moldova / Global
@@ -695,6 +696,7 @@ const T = {
     parksAll: n => `All ${n} parks`, noParks: 'No park matches your search.',
     callTitle: 'Callsign stats', callBtn: 'Show',
     callNone: 'This callsign is not in POTA.',
+    glErr: 'The pota.app profile could not be loaded right now.', retry: 'Try again',
     baseNote: (c, b) => `${c} → showing data for the base callsign ${b} (pota.app counts /P, /QRP and prefixes there).`,
     otherCalls: 'Callsigns used',
     mdCard: 'Moldova', glCard: 'Global', glSub: 'all countries',
@@ -1262,7 +1264,7 @@ function renderClasament(){
         <div class="m">${r.tentative} ${t('cTent').toLowerCase()} · ${t('cFirst').toLowerCase()} ${fmtDate(r.prima)} · ${t('cLast').toLowerCase()} ${fmtDate(r.ultima)}</div>`,
       click: id => { openCall = openCall === id ? null : id; renderClasament(); }});
     const b = el.querySelector('.det button.go');
-    if (b) b.onclick = () => { b.disabled = true; loadProfile(openCall, renderClasament); };
+    if (b) b.onclick = () => loadProfile(openCall, renderClasament);
   }
   if (tab === 'parcuri'){
     const rows = parks.filter(p => byPark[p.reference]);
@@ -1283,12 +1285,12 @@ function renderClasament(){
 }
 function detaliuActivator(r){
   const pk = Object.entries(byCall[r.indicativ]?.parks || {}).sort((a, b) => b[1].n - a[1].n || b[1].q - a[1].q);
-  const p = glData[r.indicativ];
+  const p = glData[r.indicativ], arata = p || glCereri[r.indicativ];   // are răspuns sau e cerut chiar acum
   // Parcurile cu doar tentative (sub 10 QSO) apar cu plăcuță portocalie și nu intră în număr
   return `<h3>${t('opsParks')(pk.filter(([, x]) => x.n > 0).length)}</h3>
     <div class="chips">${pk.map(([ref, x]) => `<span>${x.n > 0 ? refTag(ref) : refTag(ref, false).replace('ref no', 'ref tent')}<small>${x.n > 0 ? x.n + '× · ' : ''}${fmt(x.q)} QSO${x.n > 0 ? '' : ' · ' + t('under10')}</small></span>`).join('')}</div>
-    <div class="links">${p ? '' : `<button class="go">${t('globalBtn')}</button>`}</div>
-    ${p ? `<div class="cards" style="grid-template-columns:minmax(0,560px);margin-top:12px">${glCard(r.indicativ, p)}</div>` : ''}`;
+    <div class="links">${arata ? '' : `<button class="go">${t('globalBtn')}</button>`}</div>
+    ${arata ? `<div class="cards" style="grid-template-columns:minmax(0,560px);margin-top:12px">${glCard(r.indicativ, p)}</div>` : ''}`;
 }
 
 // ---------- Pagina Parcuri ----------
@@ -1337,7 +1339,7 @@ function uitaSpoturiVechi(){
 async function loadSpots(){
   uitaSpoturiVechi();                              // ex. fila a stat ascunsă o oră
   try {
-    const noi = await getJSON(API + '/v1/spots', {signal: AbortSignal.timeout?.(SPOT_ASTEPTARE * 1000)});
+    const noi = await getJSON(API + '/v1/spots', {signal: AbortSignal.timeout?.(ASTEPTARE * 1000)});
     const inainte = cheieLive();
     spots = noi; spotsAt = new Date(); spotsFail = false;
     renderLive();
@@ -1380,7 +1382,8 @@ function mdCard(call){
 function glCard(call, prof){
   const head = `<div class="hd"><b>${t('glCard')}</b><small>${t('glSub')}</small></div>`;
   if (!prof) return `<div class="card gl">${head}<div class="empty" style="padding:4px 0">${t('loading')}</div></div>`;
-  if (prof.err) return `<div class="card gl">${head}<div class="err">${esc(prof.err)}</div></div>`;
+  if (prof.err) return `<div class="card gl">${head}<div class="err">${t(prof.err)}</div>${prof.temporar
+    ? `<button class="btnmore glRetry" data-call="${esc(call)}">${t('retry')}</button>` : ''}</div>`;
   const s = prof.stats || {}, a = s.activator || {}, at = s.attempts || {}, h = s.hunter || {}, K = t('glKpi');
   const r = lead.find(x => x.indicativ === call), mdP = r ? r.parcuri : 0, mdA = r ? r.activari : 0;
   const out = Math.max(0, (a.parks || 0) - mdP), outA = Math.max(0, (a.activations || 0) - mdA);
@@ -1395,15 +1398,30 @@ function glCard(call, prof){
     <div class="row">${t('tentRow')(Math.max(0, (at.activations || 0) - (a.activations || 0)), Math.max(0, (at.parks || 0) - (a.parks || 0)))}</div>
     <div class="note">${t('glNote')}</div></div>`;
 }
-// Profilurile cerute deja rămân în memorie, ca să nu cerem de două ori același indicativ
-const glData = {};
+// Profilurile primite rămân în memorie, ca să nu cerem de două ori același indicativ; la fel și „nu există” (404).
+// Celelalte erori sunt temporare: se poate încerca din nou. În err ținem cheia textului, ca mesajul să se traducă la afișare
+const glData = {}, glCereri = {};                   // glCereri = cererile fără răspuns încă
+async function cereProfil(call){
+  try {
+    const p = await getJSON(API + '/profile/' + encodeURIComponent(call), {signal: AbortSignal.timeout?.(ASTEPTARE * 1000)});
+    if (!p) throw new Error('răspuns gol');
+    glData[call] = p;
+  } catch (e) { glData[call] = e.message === 'HTTP 404' ? {err: 'callNone'} : {err: 'glErr', temporar: true}; }
+  delete glCereri[call];
+}
 async function loadProfile(call, after){
-  if (!glData[call]){
-    try { glData[call] = await getJSON(API + '/profile/' + encodeURIComponent(call)); }
-    catch (e) { glData[call] = {err: e.message === 'HTTP 404' ? t('callNone') : errText(e)}; }
+  if (!glData[call] || glData[call].temporar){
+    delete glData[call];
+    glCereri[call] ||= cereProfil(call);            // două clicuri rapide = o singură cerere
+    after();                                        // arată „Se încarcă…”
+    await glCereri[call];
   }
   after();
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.glRetry');
+  if (b) loadProfile(b.dataset.call, view === 'clasament' ? renderClasament : renderCall);
+});
 let callShown = null;
 function renderCall(){
   if (!callShown) return;
