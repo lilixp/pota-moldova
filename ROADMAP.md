@@ -149,7 +149,7 @@ Făcute mai devreme decât era planificat:
 
 #### 5. Plural și „de” în cardurile clasamentului
 
-- **Statut:** confirmată în cod și observată; remediere neimplementată.
+- **Statut:** ✅ rezolvată (22.12.2026). Cardurile de pe telefon (Activatori și Parcuri) și cartonașele Moldova și Global folosesc singularul, pluralul și „de” corect, în RO și EN. Linkul din cartonașul Moldova spune „Vezi în clasament” la un singur parc și „Ambele parcuri” la două. Descrierea de mai jos e cea inițială.
 - **Fișier și funcții:** `index.html` – funcția `card` din `renderClasament()` (fila Activatori).
 - **Ce apare:** „1 parcuri” / „1 parks” (ER1PL, SP7FSA), „1 tentative” / „1 attempts” (SQ9NOT), „62 parcuri” fără „de”, „primul în 58” fără să spună „parcuri”.
 - **Soluție propusă:** texte cu număr ca funcții care aplică singularul, pluralul și „de” (ca `nActs` și `mapCount`); „primul în 58 de parcuri” / „first in 58 parks”, fără a sugera exclusivitate (la egalitate, ambii sunt primii).
@@ -197,7 +197,7 @@ Făcute mai devreme decât era planificat:
 - **D. Lipsește linkul „Sari la conținut”** (confirmat în cod; mică). *Propunere:* un link ascuns care apare la primul Tab și duce la conținutul paginii curente. *Acceptare:* primul Tab îl arată, iar Enter mută focusul la conținut.
 - **E. Fără JavaScript pagina e goală** (confirmat în cod; foarte mică). Toate textele vin din JavaScript și nu există un mesaj `<noscript>`. *Propunere:* un mesaj scurt în RO și EN care explică de ce e nevoie de JavaScript și trimite la pota.app.
 - **F. Linkul `#harta/@INDICATIV` nu există** (idee rămasă nefăcută, nu defect). `#harta/@ER1PL` deschide harta fără indicativ completat. *Propunere:* dacă e util, linkul completează căsuța „Parcurile unui indicativ”, iar cartonașul Moldova poate avea „Vezi pe hartă”.
-- **G. Eticheta „parcuri MD” sub cifra 1** în cartonașul Moldova (de evaluat). Ca etichetă sub o cifră e acceptabil; de decis dacă se adaptează la singular, la fel cu corectura de la punctul 5.
+- **G. Eticheta „parcuri MD” sub cifra 1** în cartonașul Moldova. ✅ Rezolvată (22.12.2026), odată cu punctul 5: etichetele de sub cifre au formă de singular și de plural.
 
 #### Observații fără defect demonstrat
 
@@ -217,7 +217,7 @@ Făcute mai devreme decât era planificat:
 
 1. **Ordinea după impact:**
    - date: 2 (ce a rămas); 1 și 3 sunt rezolvate;
-   - interfață: 5 (plural) → 8 (tastatură) → 6 (numerele de loc) → 10A (detalii lungi pe telefon) → 7 (instrucțiunea mobilă) → 9 (culori) → 10B–E (densitate, etichete, skip link, noscript).
+   - interfață (4, 5 și 10G sunt rezolvate): 8 (tastatură) → 6 (numerele de loc) → 10A (detalii lungi pe telefon) → 7 (instrucțiunea mobilă) → 9 (culori) → 10B–E (densitate, etichete, skip link, noscript).
 2. **Decizii încă necesare:**
    - frecvența reconcilierii și câte parcuri pe zi, în limita de cereri;
    - ce se întâmplă cu istoricul parcurilor retrase din listă (păstrat, ascuns sau exclus din statistici);

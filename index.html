@@ -579,6 +579,10 @@ const T = {
     toTop: 'Sus', filters: 'Filtre', resetF: 'Resetează filtrele', close: 'Închide', sortBy: 'Sortare:',
     showN: n => `Arată ${n} ${n === 1 ? 'parc' : de(n) + 'parcuri'}`,
     nActs: n => n === 1 ? '1 activare' : `${n} ${de(n)}activări`,
+    nParks: n => n === 1 ? '1 parc' : `${n} ${de(n)}parcuri`,
+    nTent: n => n === 1 ? '1 tentativă' : `${n} ${de(n)}tentative`,
+    nOps: n => n === 1 ? '1 activator' : `${n} ${de(n)}activatori`,
+    openedIn: n => `primul în ${n === 1 ? '1 parc' : `${n} ${de(n)}parcuri`}`,
     moreActs: n => `încă ${n} ${n === 1 ? 'activare' : de(n) + 'activări'}`,
     chAll: 'Toate', chYes: 'Activate', chNo: 'Neactivate',
     moreBtn: 'Arată încă 10', moreCnt: (a, b) => `${a} din ${b}`,
@@ -591,12 +595,13 @@ const T = {
     // Cartonașele Moldova / Global
     mdCard: 'Moldova', glCard: 'Global', glSub: 'toate țările',
     rankMd: n => `locul ${n} în clasamentul MD`,
-    mdKpi: ['activări', 'parcuri MD', 'QSO', 'tentative', 'prima activare', 'ultima activare'],
+    // Etichetele de sub cifre: [la singular, la plural]
+    mdKpi: [['activare', 'activări'], ['parc MD', 'parcuri MD'], 'QSO', ['tentativă', 'tentative'], 'prima activare', 'ultima activare'],
     modes: 'Moduri', phone: 'Fonie', topOf: 'Parcurile cu cele mai multe activări',
-    allOf: n => `Toate cele ${n} ${de(n)}parcuri`,
+    allOf: n => n === 1 ? 'Vezi în clasament' : n === 2 ? 'Ambele parcuri' : `Toate cele ${n} ${de(n)}parcuri`,
     mdNote: d => `Din datele salvate ale paginii, actualizate la ${d}.`,
     mdNone: 'Nicio activare în parcurile MD încă.',
-    glKpi: ['activări', 'parcuri activate', 'QSO activator', 'parcuri vânate', 'QSO hunter', 'awards'],
+    glKpi: [['activare', 'activări'], ['parc activat', 'parcuri activate'], 'QSO activator', ['parc vânat', 'parcuri vânate'], 'QSO hunter', ['award', 'awards']],
     split: 'Parcuri activate: Moldova și restul lumii',
     inMd: n => `${n} în Moldova`, elsewhere: (n, a) => `${n} în alte țări (${a} ${a === 1 ? 'activare' : de(a) + 'activări'})`,
     tentRow: (a, p) => `Tentative sub 10 QSO: <b>${a}</b> · parcuri doar cu tentative: <b>${p}</b>`,
@@ -690,6 +695,10 @@ const T = {
     toTop: 'Top', filters: 'Filters', resetF: 'Reset filters', close: 'Close', sortBy: 'Sort:',
     showN: n => `Show ${n} ${n === 1 ? 'park' : 'parks'}`,
     nActs: n => n === 1 ? '1 activation' : `${n} activations`,
+    nParks: n => n === 1 ? '1 park' : `${n} parks`,
+    nTent: n => n === 1 ? '1 attempt' : `${n} attempts`,
+    nOps: n => n === 1 ? '1 activator' : `${n} activators`,
+    openedIn: n => `first in ${n === 1 ? '1 park' : `${n} parks`}`,
     moreActs: n => `${n} more`,
     chAll: 'All', chYes: 'Activated', chNo: 'Not activated',
     moreBtn: 'Show 10 more', moreCnt: (a, b) => `${a} of ${b}`,
@@ -701,12 +710,12 @@ const T = {
     otherCalls: 'Callsigns used',
     mdCard: 'Moldova', glCard: 'Global', glSub: 'all countries',
     rankMd: n => `#${n} in the MD leaderboard`,
-    mdKpi: ['activations', 'MD parks', 'QSOs', 'attempts', 'first activation', 'last activation'],
+    mdKpi: [['activation', 'activations'], ['MD park', 'MD parks'], ['QSO', 'QSOs'], ['attempt', 'attempts'], 'first activation', 'last activation'],
     modes: 'Modes', phone: 'Phone', topOf: 'Parks with the most activations',
-    allOf: n => `All ${n} parks`,
+    allOf: n => n === 1 ? 'See in the leaderboard' : n === 2 ? 'Both parks' : `All ${n} parks`,
     mdNote: d => `From this page's saved data, updated ${d}.`,
     mdNone: 'No activations in MD parks yet.',
-    glKpi: ['activations', 'parks activated', 'activator QSOs', 'parks hunted', 'hunter QSOs', 'awards'],
+    glKpi: [['activation', 'activations'], ['park activated', 'parks activated'], ['activator QSO', 'activator QSOs'], ['park hunted', 'parks hunted'], ['hunter QSO', 'hunter QSOs'], ['award', 'awards']],
     split: 'Parks activated: Moldova and the rest of the world',
     inMd: n => `${n} in Moldova`, elsewhere: (n, a) => `${n} in other countries (${a} ${a === 1 ? 'activation' : 'activations'})`,
     tentRow: (a, p) => `Attempts under 10 QSOs: <b>${a}</b> · parks with attempts only: <b>${p}</b>`,
@@ -756,6 +765,7 @@ let lang = T[urlLang] ? urlLang : T[store.get('potaMdLang')] ? store.get('potaMd
          : /^(ro|mo)\b/i.test(navigator.language || '') ? 'ro' : 'en';
 const t = k => T[lang][k];
 const fmt = n => (n ?? 0).toLocaleString(t('locale'));
+const eticheta = (n, e) => Array.isArray(e) ? e[n === 1 ? 0 : 1] : e;   // 1 „parc MD”, 68 „parcuri MD”
 const fmtDate = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString(t('locale')) : '—';
 const errText = e => e.message === 'NET' ? t('errNet') : e.message;
 // Plăcuța unei referințe de parc; implicit duce la istoricul parcului de pe pagina Parcuri
@@ -1260,8 +1270,8 @@ function renderClasament(){
     ], rows, st.ops, {id: r => r.indicativ, open: openCall, detail: detaliuActivator, redo: renderClasament,
       sortKeys: ['activari', 'qso', 'parcuri', 'deschise', 'ultima'],
       card: r => `<div class="t"><span class="rk">${r.rank}</span><b>${esc(r.indicativ)}</b></div>
-        <div class="m">${t('nActs')(r.activari)} · ${r.parcuri} ${t('cParks').toLowerCase()} · ${fmt(r.qso)} QSO${r.deschise ? ` · ${t('cOpened').toLowerCase()} ${r.deschise}` : ''}</div>
-        <div class="m">${r.tentative} ${t('cTent').toLowerCase()} · ${t('cFirst').toLowerCase()} ${fmtDate(r.prima)} · ${t('cLast').toLowerCase()} ${fmtDate(r.ultima)}</div>`,
+        <div class="m">${t('nActs')(r.activari)} · ${t('nParks')(r.parcuri)} · ${fmt(r.qso)} QSO${r.deschise ? ` · ${t('openedIn')(r.deschise)}` : ''}</div>
+        <div class="m">${t('nTent')(r.tentative)} · ${t('cFirst').toLowerCase()} ${fmtDate(r.prima)} · ${t('cLast').toLowerCase()} ${fmtDate(r.ultima)}</div>`,
       click: id => { openCall = openCall === id ? null : id; renderClasament(); }});
     const b = el.querySelector('.det button.go');
     if (b) b.onclick = () => loadProfile(openCall, renderClasament);
@@ -1279,7 +1289,7 @@ function renderClasament(){
       sortKeys: ['qsos', 'activations', 'ops', 'last'],
       card: p => `<div class="t">${refTag(p.reference, p.activations > 0)}<b>${esc(numeRo(p.name))}</b></div>
         <div class="m">${t('nActs')(p.activations)} · ${fmt(p.qsos)} QSO</div>
-        <div class="m">${p.ops} ${t('cOps').toLowerCase()} · ${t('cLast').toLowerCase()} ${fmtDate(p.last)}</div>`,
+        <div class="m">${t('nOps')(p.ops)} · ${t('cLast').toLowerCase()} ${fmtDate(p.last)}</div>`,
       click: id => { location.hash = '#parcuri/' + id; }});
   }
 }
@@ -1367,7 +1377,7 @@ function mdCard(call){
   const pk = Object.entries(bc.parks).filter(([, x]) => x.n > 0).sort((a, b) => b[1].n - a[1].n || b[1].q - a[1].q);
   const v = [r.activari, r.parcuri, r.qso, r.tentative];
   return `<div class="card">${head}
-    <div class="stats">${v.map((x, k) => `<div><span class="n">${fmt(x)}</span><small>${K[k]}</small></div>`).join('')}
+    <div class="stats">${v.map((x, k) => `<div><span class="n">${fmt(x)}</span><small>${eticheta(x, K[k])}</small></div>`).join('')}
       <div><span class="n d">${fmtDate(bc.first)}</span><small>${K[4]}</small></div>
       <div><span class="n d">${fmtDate(r.ultima)}</span><small>${K[5]}</small></div></div>
     ${bc.deschise ? `<div class="row firstln">${t('openedRow')(bc.deschise, esc(bc.ultDeschis.ref), fmtDate(bc.ultDeschis.d))}</div>` : ''}
@@ -1390,7 +1400,7 @@ function glCard(call, prof){
   const totP = Math.max(1, a.parks || 0);
   const v = [a.activations, a.parks, a.qsos, h.parks, h.qsos, s.awards];
   return `<div class="card gl">${head}
-    <div class="stats">${v.map((x, k) => `<div><span class="n">${fmt(x)}</span><small>${K[k]}</small></div>`).join('')}</div>
+    <div class="stats">${v.map((x, k) => `<div><span class="n">${fmt(x)}</span><small>${eticheta(x, K[k])}</small></div>`).join('')}</div>
     ${a.parks ? `<div class="row">${t('split')}
       <div class="split"><i style="width:${Math.min(100, mdP * 100 / totP)}%;background:var(--act)"></i><i style="width:${out * 100 / totP}%;background:var(--me)"></i></div>
       <b style="color:var(--act)">${t('inMd')(mdP)}</b> · <b style="color:var(--me)">${t('elsewhere')(out, outA)}</b></div>` : ''}
