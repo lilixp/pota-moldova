@@ -141,7 +141,7 @@ Făcute mai devreme decât era planificat:
 
 #### 4. Fișa de pe hartă se închide singură la actualizarea spoturilor (desktop)
 
-- **Statut:** confirmată în cod și observată în browser; remediere neimplementată.
+- **Statut:** ✅ rezolvată (22.12.2026). Pagina se redesenează doar când un parc MD apare sau dispare din aer, iar fișa deschisă se redeschide fără să miște harta. Dacă parcul nu mai trece de filtre, fișa se închide. Descrierea de mai jos e cea inițială.
 - **Fișier și funcții:** `index.html` – `loadSpots()` → `renderView()` → `renderMap2()` / `renderMap()` → `drawParks()` (`bindPopup`).
 - **Când apare și ce efect are:** la fiecare actualizare reușită a spoturilor (60 s) straturile hărții sunt șterse și recreate, chiar dacă spoturile nu s-au schimbat; popup-ul legat de markerul vechi se închide în timp ce utilizatorul îl citește. Pe telefon fișa (`showPcard()`) e separată și rămâne deschisă, dar conținutul ei nu se actualizează.
 - **Soluție propusă:** redesenare doar când se schimbă setul de parcuri „în aer”; sau actualizarea markerelor existente; sau reținerea parcului cu fișă deschisă și redeschiderea ei după redesenare. Trebuie definit comportamentul pentru un parc care nu mai trece de filtre.
@@ -217,7 +217,7 @@ Făcute mai devreme decât era planificat:
 
 1. **Ordinea după impact:**
    - date: 2 (ce a rămas) → 3 (sesiunea curentă, se rezolvă cu reîncărcare); 1 e rezolvată;
-   - interfață: 4 (fișa hărții) → 5 (plural) → 8 (tastatură) → 6 (numerele de loc) → 10A (detalii lungi pe telefon) → 7 (instrucțiunea mobilă) → 9 (culori) → 10B–E (densitate, etichete, skip link, noscript).
+   - interfață: 5 (plural) → 8 (tastatură) → 6 (numerele de loc) → 10A (detalii lungi pe telefon) → 7 (instrucțiunea mobilă) → 9 (culori) → 10B–E (densitate, etichete, skip link, noscript).
 2. **Decizii încă necesare:**
    - frecvența reconcilierii și câte parcuri pe zi, în limita de cereri;
    - ce se întâmplă cu istoricul parcurilor retrase din listă (păstrat, ascuns sau exclus din statistici);

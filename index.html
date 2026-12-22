@@ -837,7 +837,7 @@ function tabel(el, cols, rows, st, opt = {}){
 let parks = [], lead = [], meta = null, activari = {}, spots = null, spotsAt = null;
 let byPark = {}, byCall = {};                       // date calculate din activari.json
 let view = 'acum', onlyWaiting = false;
-let map, layer, map2, layer2, markers2 = {};
+let map, layer, markers1 = {}, map2, layer2, markers2 = {};
 const st = {                                        // ordinea de sortare a fiecărui tabel
   home: {key: 'reference', dir: 1}, ops: {key: 'activari', dir: -1}, tparks: {key: 'qsos', dir: -1},
   all: {key: 'reference', dir: 1},
@@ -848,6 +848,7 @@ const eQrt = s => /\bQRT\b(?!\s*(\?|@|~|\d|in\b|at\b|soon\b))/i.test(s.comments 
   !/\b(no|not|before|until|almost)\s+QRT\b/i.test(s.comments);
 const mdSpots = () => (spots || []).filter(s => (s.reference || '').startsWith('MD-') && !eQrt(s));
 const liveSet = () => new Set(mdSpots().map(s => s.reference));
+const cheieLive = () => [...liveSet()].sort().join();   // se schimbă doar când apare sau dispare un parc „în aer”
 
 // ---------- Date calculate: pe parc și pe activator ----------
 function calculeaza(){
@@ -1050,6 +1051,13 @@ function drawParks(lyr, list, store, jos, activ = p => p.activations > 0, tent =
     if (store) store[p.reference] = m;
   });
 }
+// Redesenarea hărții șterge punctele; ținem minte parcul cu fișa deschisă și i-o redeschidem, fără să mutăm harta
+const parcDeschis = store => Object.keys(store).find(ref => store[ref].isPopupOpen());
+function redeschideFisa(m){
+  if (!m?.getPopup()) return;                       // parcul nu mai trece de filtre sau suntem pe telefon
+  const o = m.getPopup().options;
+  o.autoPan = false; m.openPopup(); o.autoPan = true;
+}
 function newMap(id){
   const m = L.map(id, {scrollWheelZoom: false});   // rotița mouse-ului derulează pagina, nu harta
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1064,9 +1072,12 @@ function renderMap(){
   if (!window.L){ $('map').innerHTML = `<div class="err" style="padding:12px">${t('errMap')}</div>`; return; }
   if (!map) map = newMap('map');
   else map.invalidateSize();
+  const deschis = parcDeschis(markers1);
   if (layer) layer.remove();
   layer = L.layerGroup().addTo(map);
-  drawParks(layer, onlyWaiting ? parks.filter(p => !(p.activations > 0) || liveSet().has(p.reference)) : parks);
+  markers1 = {};
+  drawParks(layer, onlyWaiting ? parks.filter(p => !(p.activations > 0) || liveSet().has(p.reference)) : parks, markers1);
+  redeschideFisa(markers1[deschis]);
 }
 function renderKpis(){
   const act = parks.filter(p => p.activations > 0).length;
@@ -1170,10 +1181,12 @@ function renderMap2(){
       (!q || p.cauta.includes(q));
   });
   pctHarta = list.map(p => [p.latitude, p.longitude]);
+  const deschis = parcDeschis(markers2);
   if (layer2) layer2.remove();
   layer2 = L.layerGroup().addTo(map2);
   markers2 = {};
   drawParks(layer2, list, markers2, mobil, activ, call ? tent : undefined);
+  redeschideFisa(markers2[deschis]);
   $('mCount').textContent = t('mapCount')(list.length);
   // Câte filtre sunt schimbate față de „tot” (pentru „Filtre (2)” și „Resetează filtrele”)
   const nF = ['cbAct', 'cbNo', 'cbLive'].filter(id => !$(id).checked).length + (q ? 1 : 0) + (call ? 1 : 0);
@@ -1324,9 +1337,11 @@ function uitaSpoturiVechi(){
 async function loadSpots(){
   uitaSpoturiVechi();                              // ex. fila a stat ascunsă o oră
   try {
-    spots = await getJSON(API + '/v1/spots', {signal: AbortSignal.timeout?.(SPOT_ASTEPTARE * 1000)});
-    spotsAt = new Date(); spotsFail = false;
-    renderLive(); renderView();
+    const noi = await getJSON(API + '/v1/spots', {signal: AbortSignal.timeout?.(SPOT_ASTEPTARE * 1000)});
+    const inainte = cheieLive();
+    spots = noi; spotsAt = new Date(); spotsFail = false;
+    renderLive();
+    if (cheieLive() !== inainte) renderView();     // altfel hărțile și listele arată deja corect
   } catch { spotsFail = true; renderLive(); }      // banda spune clar că spoturile lipsesc
 }
 function startSpots(){ if (!spotTimer){ loadSpots(); spotTimer = setInterval(loadSpots, SPOT_REFRESH * 1000); } }
