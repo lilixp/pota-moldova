@@ -142,8 +142,11 @@ def main():
     activari = citeste("activari.json")
     stare = citeste("stare.json")                  # cifrele fiecărui parc la ultima rulare
 
+    # Verificăm și parcurile fără activitate care au încă istoric la noi (loguri șterse pe pota.app)
+    fara_activitate = [p for p in parcuri if p not in cu_activitate and activari.get(p["reference"])]
+
     de_descarcat = []
-    for p in cu_activitate:
+    for p in cu_activitate + fara_activitate:
         ref = p["reference"]
         cifre = [p.get("attempts", 0), p.get("activations", 0), p.get("qsos", 0)]
         if stare.get(ref) != cifre or ref not in activari:
@@ -154,8 +157,17 @@ def main():
     for nr, (ref, cifre) in enumerate(de_descarcat, start=1):
         print(f"[{nr}/{len(de_descarcat)}] {ref}")
         try:
-            activari[ref] = descarca_json(f"{URL_BAZA}/park/activations/{ref}?count=all")
-            stare[ref] = cifre
+            istoric = descarca_json(f"{URL_BAZA}/park/activations/{ref}?count=all")
+            if not isinstance(istoric, list):
+                raise ValueError("răspuns neașteptat (nu e o listă)")
+            if istoric or any(cifre):
+                activari[ref] = istoric
+                stare[ref] = cifre
+            else:
+                # Și totalurile, și istoricul sunt goale: parcul nu mai are nicio activare
+                activari.pop(ref, None)
+                stare.pop(ref, None)
+                print("   nu mai are activări pe pota.app, scos din istoric")
         except OprireColectare as motiv:
             oprit = str(motiv)
             print(f"   OPRIRE: {motiv}")
@@ -171,11 +183,13 @@ def main():
     clasament = calculeaza_clasament(activari)
     salveaza("clasament.json", clasament)
 
-    # --- Ultima activare din MD (pentru banda „în aer acum” de pe pagină) ---
+    # --- Ultima activare validă din MD (pentru banda „în aer acum” de pe pagină) ---
     ultima = None
     for ref, lista in activari.items():
         for a in lista:
             d = a.get("qso_date") or ""
+            if (a.get("totalQSOs") or 0) < QSO_MINIM:
+                continue                           # tentativele nu se socotesc
             if len(d) == 8 and (ultima is None or d > ultima["data"].replace("-", "")):
                 ultima = {"indicativ": (a.get("activeCallsign") or "").upper(),
                           "parc": ref, "data": f"{d[:4]}-{d[4:6]}-{d[6:8]}"}

@@ -508,6 +508,8 @@ footer .flinks a{color:var(--act);font-weight:700}
 // ---------- Setări ----------
 const API = 'https://api.pota.app';    // doar pentru spoturi live și statistici pe indicativ
 const SPOT_REFRESH = 60;               // secunde între actualizări de spoturi
+const SPOT_VECHI = 5;                  // minute fără răspuns după care spoturile nu mai apar „în aer acum”
+const SPOT_ASTEPTARE = 20;             // secunde cât așteptăm răspunsul la spoturi
 const TOP = 10;                        // câte rânduri în rezumatele de pe pagina Acum
 const QSO_MINIM = 10;                  // regula POTA: activare validă de la 10 QSO-uri
 
@@ -768,9 +770,9 @@ const numeRo = n => n.replace(/\s*\([^)]*\)/g, '')
 const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const isoDate = d => d && d.length === 8 ? `${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}` : null;
 
-async function getJSON(url){
+async function getJSON(url, opt = {}){
   let r;
-  try { r = await fetch(url, {cache: 'no-cache'}); }
+  try { r = await fetch(url, {cache: 'no-cache', ...opt}); }
   catch { throw new Error('NET'); }                 // rețea căzută sau cerere blocată
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return await r.json();
@@ -841,7 +843,10 @@ const st = {                                        // ordinea de sortare a fiec
   all: {key: 'reference', dir: 1},
 };
 let tab = 'activatori', openCall = null, openPark = null;
-const mdSpots = () => (spots || []).filter(s => (s.reference || '').startsWith('MD-'));
+// Activatorul a anunțat că a terminat: „QRT”, „QRT TX 4 QSO”; dar „QRT in 10 min”, „QRT soon”, „not QRT” = încă în aer
+const eQrt = s => /\bQRT\b(?!\s*(\?|@|~|\d|in\b|at\b|soon\b))/i.test(s.comments || '') &&
+  !/\b(no|not|before|until|almost)\s+QRT\b/i.test(s.comments);
+const mdSpots = () => (spots || []).filter(s => (s.reference || '').startsWith('MD-') && !eQrt(s));
 const liveSet = () => new Set(mdSpots().map(s => s.reference));
 
 // ---------- Date calculate: pe parc și pe activator ----------
@@ -1310,9 +1315,16 @@ function istoricParc(p){
 
 // ---------- Spoturi live (doar cât timp pagina e vizibilă) ----------
 let spotTimer = null, spotsFail = false;          // spotsFail = ultima încercare a eșuat
+// După SPOT_VECHI minute fără răspuns, uităm spoturile: banda, hărțile și etichetele LIVE nu mai arată date expirate
+function uitaSpoturiVechi(){
+  if (!spots || Date.now() - spotsAt < SPOT_VECHI * 60000) return;
+  spots = null;
+  renderLive(); renderView();
+}
 async function loadSpots(){
+  uitaSpoturiVechi();                              // ex. fila a stat ascunsă o oră
   try {
-    spots = await getJSON(API + '/v1/spots');
+    spots = await getJSON(API + '/v1/spots', {signal: AbortSignal.timeout?.(SPOT_ASTEPTARE * 1000)});
     spotsAt = new Date(); spotsFail = false;
     renderLive(); renderView();
   } catch { spotsFail = true; renderLive(); }      // banda spune clar că spoturile lipsesc
