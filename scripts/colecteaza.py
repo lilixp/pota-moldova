@@ -36,6 +36,7 @@ PAUZA = 1.0          # secunde între două cereri
 INCERCARI = 2        # câte încercări pentru o cerere eșuată
 MAX_CERERI = 150     # siguranță: nu facem niciodată mai multe cereri într-o rulare
 QSO_MINIM = 10       # regula POTA: o activare e validă de la 10 QSO-uri
+PARTE_MINIMA = 0.9   # lista nouă de parcuri trebuie să aibă cel puțin 90 % din cea veche
 
 cereri_facute = 0
 
@@ -87,6 +88,17 @@ def salveaza(nume_fisier, continut, compact=False):
     (FOLDER_DATE / nume_fisier).write_text(text + "\n", encoding="utf-8")
 
 
+def verifica_lista(parcuri, numar_vechi):
+    """Oprește colectarea dacă lista parcurilor e greșită, goală sau mult mai scurtă."""
+    if not isinstance(parcuri, list) or not all(isinstance(p, dict) and p.get("reference") for p in parcuri):
+        raise ValueError("răspuns neașteptat (nu e o listă de parcuri)")
+    if not parcuri:
+        raise ValueError("lista e goală")
+    if len(parcuri) < numar_vechi * PARTE_MINIMA:
+        raise ValueError(f"lista are doar {len(parcuri)} parcuri, față de {numar_vechi} la ultima rulare. "
+                         "Dacă parcurile chiar au fost scoase, micșorează PARTE_MINIMA pentru o rulare")
+
+
 def calculeaza_clasament(activari):
     """Din toate activările parcurilor MD face clasamentul activatorilor."""
     pe_indicativ = {}
@@ -126,8 +138,9 @@ def main():
     print("Descarc lista parcurilor din Moldova...")
     try:
         parcuri = descarca_json(URL_PARCURI)
+        verifica_lista(parcuri, len(citeste("parcuri.json")))
     except Exception as eroare:
-        print(f"EROARE: lista parcurilor nu s-a putut descărca: {eroare}")
+        print(f"EROARE: lista parcurilor nu poate fi folosită: {eroare}")
         sys.exit(1)                                # datele vechi rămân neatinse
 
     # Păstrăm doar câmpurile de care are nevoie pagina (fișier mai mic)

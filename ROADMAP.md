@@ -211,6 +211,7 @@ Făcute mai devreme decât era planificat:
 - ✅ **Spoturile QRT apăreau „în aer acum”** (rezolvat 22.12.2026): se citește ultimul comentariu al spotului; „QRT in 10 min” sau „QRT soon” rămâne în aer.
 - ⬜ **Link cu `%` greșit** (de exemplu `#parcuri/%E0%A4%A`): `route()` dă eroare și rămâne pagina anterioară. Prioritate mică.
 - ✅ **Componentele GitHub din workflow erau vechi** (rezolvat 22.12.2026): `checkout@v7`, `setup-python@v7`, `configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`. Pregătirea colectării și împachetarea au fost testate pe o ramură temporară, fără cereri la pota.app; prima colectare reală cu ele e cea din 24.12.2026. Fișierele care încep cu punct nu se mai publică pe site.
+- ✅ **O listă de parcuri goală sau greșită ar fi înlocuit datele bune** (rezolvat 22.12.2026): colectorul se oprește cu eroare și păstrează datele vechi dacă lista e goală, nu e o listă de parcuri sau are sub 90 % din parcurile de la ultima rulare (`PARTE_MINIMA` în `scripts/colecteaza.py`).
 - ⬜ **Agentul `verificator-pota`**: trei instrucțiuni neclare (dacă `activations` include tentativele, cum se socotesc QSO și parcurile din clasament, unde se caută indicativele cu „/”).
 
 ### Ordinea propusă și decizii încă necesare
