@@ -1,7 +1,9 @@
-# Actualizează datele POTA o dată pe zi și publică pagina pe GitHub Pages.
+# Actualizează datele POTA și publică pagina pe GitHub Pages.
 #
 # Pornește:
-#   - zilnic, la 03:23 UTC (06:23 ora Moldovei vara);
+#   - martie–noiembrie: zilnic, la 03:23 UTC (06:23 ora Moldovei vara);
+#   - decembrie–februarie: doar lunea și joia, la aceeași oră (iarna sunt puține activări,
+#     deci facem mai puține cereri la pota.app). Trecerea se face singură, în fiecare an;
 #   - manual, din fila Actions → „Run workflow”;
 #   - la fiecare modificare trimisă pe GitHub (atunci doar republică pagina, fără cereri la API).
 
@@ -9,7 +11,8 @@ name: Actualizează datele și publică pagina
 
 on:
   schedule:
-    - cron: "23 3 * * *"
+    - cron: "23 3 * 3-11 *"        # martie–noiembrie: zilnic
+    - cron: "23 3 * 12,1,2 1,4"    # decembrie–februarie: luni și joi
   workflow_dispatch:
   push:
     branches: [main]

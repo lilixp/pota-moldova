@@ -530,7 +530,7 @@ const T = {
       <p>Este un proiect independent, necomercial, făcut pentru activatorii și hunterii din Moldova și de pretutindeni.</p></section>
     <section><h2>De unde vin datele</h2><ul>
       <li>Toate datele vin de la ${POTA}.</li>
-      <li><b>Parcurile și clasamentele</b> se actualizează automat o dată pe zi. Data exactă e în subsolul paginii.</li>
+      <li><b>Parcurile și clasamentele</b> se actualizează automat o dată pe zi, iar iarna (decembrie–februarie) de două ori pe săptămână. Data exactă e în subsolul paginii.</li>
       <li><b>Spoturile live</b> se citesc o dată pe minut, doar cât timp pagina e deschisă.</li>
       <li>Cererile sunt rare și se identifică, ca să nu încărcăm serverele POTA.</li></ul></section>
     <section class="full"><h2>Cum se calculează</h2><div class="cols"><div>
@@ -542,7 +542,7 @@ const T = {
       <p><b>Cartonașul Global</b> vine din profilul public pota.app și numără doar activările valide.</p></div></div></section>
     <section class="lg"><h2>Culorile de pe hartă</h2><p><span class="mk act"></span>activat cel puțin o dată</p><p><span class="mk no"></span>încă neactivat</p><p><span class="mk live"></span>în aer acum (spot pe pota.app)</p><p><span class="mk tent"></span>doar tentative (când e scris un indicativ)</p></section>
     <section><h2>Dacă cifrele diferă de pota.app</h2>
-      <p>Pagina se actualizează o dată pe zi, așa că o activare nouă poate apărea aici cu până la o zi întârziere.</p>
+      <p>Pagina se actualizează o dată pe zi, așa că o activare nouă poate apărea aici cu până la o zi întârziere. Iarna (decembrie–februarie) se actualizează lunea și joia, deci întârzierea poate fi de până la patru zile.</p>
       <p class="official">Datele oficiale sunt întotdeauna cele de pe pota.app.</p></section>
     <section class="full"><h2>Cine a făcut pagina</h2>
       <p><b>ER1PL (Lilian Putină)</b>, activator POTA și <i>POTA mapping representative</i> pentru Moldova (ER). Pagina nu este afiliată cu Parks on the Air®.</p>
@@ -550,7 +550,7 @@ const T = {
       <p><b>Observații sau idei?</b> Scrie-i lui ER1PL:</p>
       <div class="contact"><a href="https://www.qrz.com/db/ER1PL" target="_blank" rel="noopener">Profilul ER1PL pe QRZ.com</a><button type="button" class="mailBtn">Scrie un email</button></div></section>`,
     title: 'Parcurile POTA din Moldova',
-    note: `Proiect independent, neoficial. Date de la ${POTA}, actualizate zilnic. Nu este un site oficial Parks on the Air.`,
+    note: `Proiect independent, neoficial. Date de la ${POTA}, actualizate zilnic (iarna, de două ori pe săptămână). Nu este un site oficial Parks on the Air.`,
     loading: 'Se încarcă…',
     liveNone: 'Niciun spot din parcurile MD acum.',
     lastAct: (c, ref, name, d) => `Ultima activare: <b>${c}</b> din ${ref} ${name}, ${d}`,
@@ -593,7 +593,7 @@ const T = {
     mdKpi: ['activări', 'parcuri MD', 'QSO', 'tentative', 'prima activare', 'ultima activare'],
     modes: 'Moduri', phone: 'Fonie', topOf: 'Parcurile cu cele mai multe activări',
     allOf: n => `Toate cele ${n} ${de(n)}parcuri`,
-    mdNote: d => `Din datele zilnice ale paginii, actualizate la ${d}.`,
+    mdNote: d => `Din datele salvate ale paginii, actualizate la ${d}.`,
     mdNone: 'Nicio activare în parcurile MD încă.',
     glKpi: ['activări', 'parcuri activate', 'QSO activator', 'parcuri vânate', 'QSO hunter', 'awards'],
     split: 'Parcuri activate: Moldova și restul lumii',
@@ -627,7 +627,7 @@ const T = {
     errMap: 'Harta nu s-a putut încărca. Verifică internetul.',
     footer: `<b>ER POTA Tracker</b> · proiect independent realizat de ER1PL, neafiliat cu Parks on the Air®.
       Date: ${POTA}, prin API-ul intern al site-ului, care se poate schimba sau opri oricând.
-      Spoturile se citesc live; parcurile și clasamentele se actualizează o dată pe zi.
+      Spoturile se citesc live; parcurile și clasamentele se actualizează o dată pe zi, iar iarna de două ori pe săptămână.
       Hartă © <a href="${OSM}" target="_blank" rel="noopener">contribuitorii OpenStreetMap</a>.
       <a href="${SRC}" target="_blank" rel="noopener">Codul sursă pe GitHub</a>.`,
   },
@@ -641,7 +641,7 @@ const T = {
       <p>It is an independent, non-commercial project for activators and hunters in Moldova and everywhere else.</p></section>
     <section><h2>Where the data comes from</h2><ul>
       <li>All data comes from ${POTA}.</li>
-      <li><b>Parks and leaderboards</b> are updated automatically once a day. The exact time is in the page footer.</li>
+      <li><b>Parks and leaderboards</b> are updated automatically once a day, and twice a week in winter (December–February). The exact time is in the page footer.</li>
       <li><b>Live spots</b> are read once a minute, only while the page is open.</li>
       <li>Requests are rare and identify the project, so the POTA servers are not loaded.</li></ul></section>
     <section class="full"><h2>How it is calculated</h2><div class="cols"><div>
@@ -653,7 +653,7 @@ const T = {
       <p><b>The Global card</b> comes from the public pota.app profile and counts valid activations only.</p></div></div></section>
     <section class="lg"><h2>Map colours</h2><p><span class="mk act"></span>activated at least once</p><p><span class="mk no"></span>not activated yet</p><p><span class="mk live"></span>on the air now (spot on pota.app)</p><p><span class="mk tent"></span>attempts only (with a callsign typed)</p></section>
     <section><h2>If the numbers differ from pota.app</h2>
-      <p>The page is updated once a day, so a new activation may show up here up to one day later.</p>
+      <p>The page is updated once a day, so a new activation may show up here up to one day later. In winter (December–February) it is updated on Mondays and Thursdays, so the delay can be up to four days.</p>
       <p class="official">The official data is always the one on pota.app.</p></section>
     <section class="full"><h2>Who made it</h2>
       <p><b>ER1PL (Lilian Putină)</b>, POTA activator and <i>POTA mapping representative</i> for Moldova (ER). This page is not affiliated with Parks on the Air®.</p>
@@ -661,7 +661,7 @@ const T = {
       <p><b>Feedback or ideas?</b> Contact ER1PL:</p>
       <div class="contact"><a href="https://www.qrz.com/db/ER1PL" target="_blank" rel="noopener">ER1PL on QRZ.com</a><button type="button" class="mailBtn">Send an email</button></div></section>`,
     title: 'POTA parks in Moldova',
-    note: `Independent, unofficial project. Data from ${POTA}, updated daily. This is not an official Parks on the Air website.`,
+    note: `Independent, unofficial project. Data from ${POTA}, updated daily (twice a week in winter). This is not an official Parks on the Air website.`,
     loading: 'Loading…',
     liveNone: 'No spots from MD parks right now.',
     lastAct: (c, ref, name, d) => `Last activation: <b>${c}</b> from ${ref} ${name}, ${d}`,
@@ -702,7 +702,7 @@ const T = {
     mdKpi: ['activations', 'MD parks', 'QSOs', 'attempts', 'first activation', 'last activation'],
     modes: 'Modes', phone: 'Phone', topOf: 'Parks with the most activations',
     allOf: n => `All ${n} parks`,
-    mdNote: d => `From this page's daily data, updated ${d}.`,
+    mdNote: d => `From this page's saved data, updated ${d}.`,
     mdNone: 'No activations in MD parks yet.',
     glKpi: ['activations', 'parks activated', 'activator QSOs', 'parks hunted', 'hunter QSOs', 'awards'],
     split: 'Parks activated: Moldova and the rest of the world',
@@ -733,7 +733,7 @@ const T = {
     errMap: 'The map could not load. Check your connection.',
     footer: `<b>ER POTA Tracker</b> · independent project by ER1PL, not affiliated with Parks on the Air®.
       Data: ${POTA}, via the site's internal API, which may change or stop at any time.
-      Spots are read live; parks and leaderboards are updated once a day.
+      Spots are read live; parks and leaderboards are updated once a day, twice a week in winter.
       Map © <a href="${OSM}" target="_blank" rel="noopener">OpenStreetMap contributors</a>.
       <a href="${SRC}" target="_blank" rel="noopener">Source code on GitHub</a>.`,
   },

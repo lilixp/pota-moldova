@@ -1,8 +1,8 @@
-# Colector zilnic de date POTA pentru Moldova (rulează în GitHub Actions)
+# Colector de date POTA pentru Moldova (rulează în GitHub Actions: zilnic, iarna lunea și joia)
 #
 # Ce face:
 #   1. Descarcă lista parcurilor MD (o singură cerere).
-#   2. Descarcă activările DOAR pentru parcurile care s-au schimbat de ieri.
+#   2. Descarcă activările DOAR pentru parcurile care s-au schimbat de la ultima rulare.
 #   3. Calculează clasamentul activatorilor și îl salvează în data/clasament.json.
 #
 # Rulare pe PC (din folderul proiectului):  py scripts\colecteaza.py

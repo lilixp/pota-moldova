@@ -32,6 +32,7 @@ Ordinea etapelor: **stabilizare → pagina web pentru telefon → lansare public
 - ✅ Verificarea datelor pentru toți activatorii din clasament, față de pota.app (14.10.2026: totul corect)
 - ✅ Indicativele cu sufix sau prefix (`/P`, `YO/…`): pota.app le adună la indicativul de bază; căutarea face la fel
 - ✅ Mențiune clară pe pagină: data ultimei actualizări în subsol, datele se actualizează o dată pe zi
+- ✅ Program de iarnă (22.12.2026): în decembrie–februarie colectorul rulează doar lunea și joia, ca să facem mai puține cereri la pota.app; de la 1 martie 2027 trece singur înapoi la zilnic. Spoturile live nu sunt afectate
 - ⬜ Rezolvarea observațiilor de la testeri
 
 ## Etapa 2 – Lansare publică (v1.0) ⬜
@@ -83,7 +84,7 @@ Făcute mai devreme decât era planificat:
 
 ### 1. Spoturi vechi afișate ca LIVE după erori
 
-- **Statut:** confirmată prin analiza codului; remediere neimplementată.
+- **Statut:** ✅ rezolvată (22.12.2026). După 5 minute fără răspuns, spoturile dispar din bandă, de pe hărți și din etichetele LIVE, iar banda scrie că nu sunt disponibile; o cerere se oprește după 20 de secunde. Sub 5 minute rămân afișate, cu ora ultimei verificări. Descrierea de mai jos e cea inițială.
 - **Fișier și funcții:** `index.html` – `loadSpots()`, `renderLive()`, `mdSpots()`, `liveSet()`, `startSpots()`, `stopSpots()`, `drawParks()` (grupa „în aer”), etichetele LIVE din `parkCols()` / `parkCard()`.
 - **Când apare și ce efect are (doar afișare):**
   - după o cerere reușită, o eroare ulterioară păstrează lista veche; banda, punctele albastre și etichetele LIVE continuă să arate „în aer acum”, fără avertizare;
@@ -100,7 +101,7 @@ Făcute mai devreme decât era planificat:
 
 ### 2. Corectări ale istoricului nedetectate de colector
 
-- **Statut:** confirmată prin analiza codului; remediere neimplementată.
+- **Statut:** 🔄 rezolvată parțial (22.12.2026). Un parc ajuns la zero activități e verificat cu o cerere și scos din istoric doar dacă și istoricul de pe pota.app e gol. **Rămâne:** corectările care păstrează totalurile neschimbate și parcurile dispărute din listă (istoricul lor se păstrează).
 - **Fișier și zone:** `scripts/colecteaza.py` – `main()` (lista `cu_activitate`, comparația cu `stare.json`, lista `de_descarcat`, salvarea), `calculeaza_clasament()`; în pagină, tot ce se calculează din `activari.json`.
 - **Când apare și ce efect are (date salvate și afișare):**
   - istoricul unui parc se descarcă din nou doar dacă se schimbă `attempts`, `activations` sau `qsos`, ori dacă istoricul lipsește; nu există reconciliere periodică;
@@ -204,15 +205,22 @@ Făcute mai devreme decât era planificat:
 - Filtrele mobile la 0 rezultate: butonul „Arată 0 parcuri” e intenționat; contorul și „Resetează filtrele” permit recuperarea. O formulare mai explicativă e opțională.
 - Netestate încă: contrastul tuturor textelor, zoom 200–400 %, cititor de ecran, telefon fizic (iOS/Android).
 
+### Constatări din verificările de la 16.10 și 22.12.2026
+
+- ✅ **„Ultima activare” număra și tentativele** (rezolvat 22.12.2026): colectorul ia doar activările cu cel puțin 10 QSO.
+- ✅ **Spoturile QRT apăreau „în aer acum”** (rezolvat 22.12.2026): se citește ultimul comentariu al spotului; „QRT in 10 min” sau „QRT soon” rămâne în aer.
+- ⬜ **Link cu `%` greșit** (de exemplu `#parcuri/%E0%A4%A`): `route()` dă eroare și rămâne pagina anterioară. Prioritate mică.
+- ⬜ **Componentele GitHub din workflow sunt vechi** (`checkout@v4`, `setup-python@v5` etc.): merg încă, cu avertisment despre Node.js 20; de trecut la versiunile curente.
+- ⬜ **Agentul `verificator-pota`**: trei instrucțiuni neclare (dacă `activations` include tentativele, cum se socotesc QSO și parcurile din clasament, unde se caută indicativele cu „/”).
+
 ### Ordinea propusă și decizii încă necesare
 
 1. **Ordinea după impact:**
-   - date: 2 (date salvate, efect persistent) → 1 (afișare LIVE înșelătoare) → 3 (sesiunea curentă, se rezolvă cu reîncărcare);
+   - date: 2 (ce a rămas) → 3 (sesiunea curentă, se rezolvă cu reîncărcare); 1 e rezolvată;
    - interfață: 4 (fișa hărții) → 5 (plural) → 8 (tastatură) → 6 (numerele de loc) → 10A (detalii lungi pe telefon) → 7 (instrucțiunea mobilă) → 9 (culori) → 10B–E (densitate, etichete, skip link, noscript).
 2. **Decizii încă necesare:**
-   - pragul de vechime după care un spot nu mai e „în aer acum”;
    - frecvența reconcilierii și câte parcuri pe zi, în limita de cereri;
-   - ce se întâmplă cu istoricul parcurilor retrase sau cu activitate zero (păstrat, ascuns sau exclus din statistici);
+   - ce se întâmplă cu istoricul parcurilor retrase din listă (păstrat, ascuns sau exclus din statistici);
    - dacă un HTTP 404 la profil se memorează pe toată sesiunea;
    - semnificația numerelor de loc din clasament (recomandat: rang general, explicat);
    - indiciul de formă pentru markerele neactivate (de discutat cu Octavian).
